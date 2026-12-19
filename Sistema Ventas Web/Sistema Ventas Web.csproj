@@ -132,12 +132,18 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\CategoriasController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\MetodosPagoController.cs" />
     <Compile Include="Controllers\ProveedoresController.cs" />
+    <Compile Include="DAL\DALCategorias.cs" />
+    <Compile Include="DAL\DALMetodosPago.cs" />
     <Compile Include="DAL\DALProveedores.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\MCategorias.cs" />
+    <Compile Include="Models\MMetodosPago.cs" />
     <Compile Include="Models\MProveedores.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -218,6 +224,14 @@
     <Content Include="Views\Proveedores\Create.cshtml" />
     <Content Include="Views\Proveedores\Edit.cshtml" />
     <Content Include="Views\Proveedores\Delete.cshtml" />
+    <Content Include="Views\Categorias\Index.cshtml" />
+    <Content Include="Views\Categorias\Create.cshtml" />
+    <Content Include="Views\Categorias\Edit.cshtml" />
+    <Content Include="Views\Categorias\Delete.cshtml" />
+    <Content Include="Views\MetodosPago\Index.cshtml" />
+    <Content Include="Views\MetodosPago\Create.cshtml" />
+    <Content Include="Views\MetodosPago\Edit.cshtml" />
+    <Content Include="Views\MetodosPago\Delete.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
