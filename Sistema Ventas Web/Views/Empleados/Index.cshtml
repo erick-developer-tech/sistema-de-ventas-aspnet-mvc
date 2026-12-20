@@ -1,0 +1,107 @@
+﻿@model IEnumerable<Sistema_Ventas_Web.Models.MEmpleados>
+
+@{
+    ViewBag.Title = "Lista de Empleados";
+}
+
+<h2>Empleados</h2>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p>
+        @Html.ActionLink("Nuevo", "Create", null, new { @class = "btn btn-primary" })
+    </p>
+
+    @using (Html.BeginForm("Index", "Empleados", FormMethod.Get, new { @class = "d-flex flex-wrap align-items-center gap-2" }))
+    {
+        <label for="buscar" class="form-label mb-0 fw-semibold">Buscar:</label>
+        <input type="text"
+               id="buscar"
+               name="buscar"
+               value="@ViewBag.Buscar"
+               size="50"
+               class="form-control w-auto"
+               placeholder="Nombre del empleado..." />
+        <button type="submit" class="btn btn-dark">Buscar</button>
+
+        if (!string.IsNullOrWhiteSpace(ViewBag.Buscar as string))
+        {
+            @Html.ActionLink("Limpiar", "Index", null, new { @class = "btn btn-outline-secondary" })
+        }
+    }
+</div>
+
+<p class="m-0 p-2">
+    Total de empleados: <span class="text-dark">@Model.Count()</span>
+</p>
+
+<table class="table">
+    <tr class="table-dark">
+        <th>
+            @Html.DisplayNameFor(model => model.Nombre)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Apellidos)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Sexo)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Direccion)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Telefono)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Correo)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Usuario)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.contraseniaTexto)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Rol)
+        </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Apellidos)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Sexo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Direccion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Telefono)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Correo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Usuario)
+            </td>
+            <td>
+                ********
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Rol)
+            </td>
+            <td>
+                @Html.ActionLink("Editar", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" }) |
+                @Html.ActionLink("Actualizar Usuario", "UpdateLogin", new { id = item.Id }, new { @class = "btn btn-dark" }) |
+                @Html.ActionLink("Eliminar", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+            </td>
+        </tr>
+    }
+
+</table>

@@ -9,6 +9,11 @@
 <p>
     @Html.ActionLink("Nuevo", "Create", null, new {@class="btn btn-primary"})
 </p>
+
+<p class="m-0 p-2">
+    Total de categorías: <span class="text-dark">@Model.Count()</span>
+</p>
+
 <table class="table w-50">
     <tr class="table-dark">
         <th>

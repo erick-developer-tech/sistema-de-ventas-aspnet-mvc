@@ -30,6 +30,10 @@
     }
 </div>
 
+<p class="m-0 p-2">
+    Total de productos: <span class="text-dark">@Model.Count()</span>
+</p>
+
 <table class="table">
     <tr class="table-dark">
         <th>
@@ -47,6 +51,7 @@
         <th>
             @Html.DisplayNameFor(model => model.Stock)
         </th>
+        <th>Estado</th>
         <th></th>
     </tr>
 
@@ -67,6 +72,20 @@
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Stock)
+            </td>
+            <td>
+                @if (item.Stock > 15)
+                {
+                    <span class="badge bg-success">Disponible</span>
+                }
+                else if (item.Stock > 0 && item.Stock <= 15)
+                {
+                    <span class="badge bg-warning text-dark">Poco Stock</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Agotado</span>
+                }
             </td>
             <td>
                 @Html.ActionLink("Editar", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" }) |

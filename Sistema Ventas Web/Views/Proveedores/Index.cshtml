@@ -4,11 +4,16 @@
     ViewBag.Title = "Lista de Proveedores";
 }
 
-<h2>Index</h2>
+<h2>Proveedores</h2>
 
 <p>
     @Html.ActionLink("Nuevo", "Create", null, new { @class = "btn btn-primary" })
 </p>
+
+<p class="m-0 p-2">
+    Total de proveedores: <span class="text-dark">@Model.Count()</span>
+</p>
+
 <table class="table">
     <tr class="table-dark">
         <th>
