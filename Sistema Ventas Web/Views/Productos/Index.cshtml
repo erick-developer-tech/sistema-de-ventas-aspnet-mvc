@@ -1,0 +1,78 @@
+﻿@model IEnumerable<Sistema_Ventas_Web.Models.MProductos>
+
+@{
+    ViewBag.Title = "Lista de Productos";
+}
+
+<h2>Productos</h2>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        @Html.ActionLink("Nuevo", "Create", null, new { @class = "btn btn-primary" })
+    </div>
+
+    @using (Html.BeginForm("Index", "Productos", FormMethod.Get, new { @class = "d-flex flex-wrap align-items-center gap-2" }))
+    {
+        <label for="buscar" class="form-label mb-0 fw-semibold">Buscar:</label>
+        <input type="text"
+               id="buscar"
+               name="buscar"
+               value="@ViewBag.Buscar"
+               size="50"
+               class="form-control w-auto"
+               placeholder="Nombre del producto..." />
+        <button type="submit" class="btn btn-dark">Buscar</button>
+
+        if (!string.IsNullOrWhiteSpace(ViewBag.Buscar as string))
+        {
+            @Html.ActionLink("Limpiar", "Index", null, new { @class = "btn btn-outline-secondary" })
+        }
+    }
+</div>
+
+<table class="table">
+    <tr class="table-dark">
+        <th>
+            @Html.DisplayNameFor(model => model.NombreCategoria)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Nombre)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.PrecioCosto)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.PrecioVenta)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Stock)
+        </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.NombreCategoria)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PrecioCosto)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PrecioVenta)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Stock)
+            </td>
+            <td>
+                @Html.ActionLink("Editar", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" }) |
+                @Html.ActionLink("Eliminar", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+            </td>
+        </tr>
+    }
+
+</table>
