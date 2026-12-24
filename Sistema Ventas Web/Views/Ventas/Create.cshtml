@@ -1,0 +1,323 @@
+﻿@using System.Globalization
+@using Sistema_Ventas_Web.Models
+@model MVentas
+
+@{
+    ViewBag.Title = "Crear";
+    var productos = ViewBag.Productos as List<MProductos> ?? new List<MProductos>();
+}
+
+<h2 class="mb-3">Registrar</h2>
+
+@using (Html.BeginForm("Create", "Ventas", FormMethod.Post, new { id = "formVenta" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+    <!-- 1. DATOS GENERALES DE LA VENTA -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-dark text-white">
+            Datos de la Venta
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.EmpleadoId, new { @class = "form-label fw-semibold" })
+                    @Html.DropDownListFor(
+                        model => model.EmpleadoId,
+                        (SelectList)ViewBag.Empleados,
+                        "-- Seleccione un empleado --",
+                        new { @class = "form-select mw-100" }
+                    )
+                    @Html.ValidationMessageFor(model => model.EmpleadoId, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.MetodoPagoId, new { @class = "form-label fw-semibold" })
+                    @Html.DropDownListFor(
+                        model => model.MetodoPagoId,
+                        (SelectList)ViewBag.MetodosPago,
+                        "-- Seleccione un método de pago --",
+                        new { @class = "form-select mw-100" }
+                    )
+                    @Html.ValidationMessageFor(model => model.MetodoPagoId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SELECTOR PARA AGREGAR PRODUCTOS -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-dark text-white">
+            Agregar Productos
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="ddlProducto" class="form-label fw-semibold">Producto</label>
+                    <select id="ddlProducto" class="form-select mw-100">
+                        <option value="">-- Seleccione un producto --</option>
+                        @foreach (var p in productos)
+                        {
+                            <option value="@p.Id"
+                                    data-nombre="@p.Nombre"
+                                    data-precio="@p.PrecioVenta.ToString("0.00", CultureInfo.InvariantCulture)"
+                                    data-stock="@p.Stock">
+                                @p.Nombre - $@p.PrecioVenta.ToString("0.00") (Stock: @p.Stock)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="txtPrecioUnitario" class="form-label fw-semibold">Precio</label>
+                    <input type="text" id="txtPrecioUnitario" class="form-control bg-light mw-100" value="$0.00" readonly />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="txtCantidad" class="form-label fw-semibold">Cantidad</label>
+                    <input type="number" id="txtCantidad" class="form-control mw-100" min="1" step="1" value="1" />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="txtSubtotalItem" class="form-label fw-semibold">Subtotal</label>
+                    <input type="text" id="txtSubtotalItem" class="form-control bg-light mw-100 fw-semibold" value="$0.00" readonly />
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <button type="button" id="btnAgregar" class="btn btn-primary">Agregar</button>
+                </div>
+            </div>
+
+            <div id="msgProducto" class="text-danger small mt-2"></div>
+        </div>
+    </div>
+
+    <!-- 3. TABLA DE PRODUCTOS AGREGADOS -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span>Productos Agregados</span>
+            <span id="lblArticulos" class="badge bg-secondary">0 productos</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-end">Precio Unitario</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Subtotal</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyDetalles">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">
+                                Aún no has agregado productos a la venta.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end align-items-center gap-3">
+            <span class="fs-5 fw-semibold mb-0">Total de la venta:</span>
+            <span id="lblTotal" class="fs-4 fw-bold text-success mb-0">$0.00</span>
+        </div>
+    </div>
+
+    <!-- 4. BOTONES FINALES -->
+    <div class="d-flex gap-2 mt-3">
+        <input type="submit" value="Cerrar Venta" class="btn btn-success" />
+        @Html.ActionLink("Regresar", "Index", null, new { @class = "btn btn-secondary" })
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        // Aquí se guardan temporalmente los productos agregados antes de enviar al servidor
+        const carrito = [];
+
+        const formVenta = document.getElementById("formVenta");
+        const ddlProducto = document.getElementById("ddlProducto");
+        const txtPrecioUnitario = document.getElementById("txtPrecioUnitario");
+        const txtCantidad = document.getElementById("txtCantidad");
+        const txtSubtotalItem = document.getElementById("txtSubtotalItem");
+        const btnAgregar = document.getElementById("btnAgregar");
+        const msgProducto = document.getElementById("msgProducto");
+        const tbodyDetalles = document.getElementById("tbodyDetalles");
+        const lblTotal = document.getElementById("lblTotal");
+        const lblArticulos = document.getElementById("lblArticulos");
+
+        function formatoMoneda(valor) {
+            return "$" + valor.toFixed(2);
+        }
+
+        function mostrarError(texto) {
+            msgProducto.textContent = texto;
+        }
+
+        // Actualiza la vista previa de Precio y Subtotal al elegir producto o cambiar cantidad
+        function actualizarVistaPrevia() {
+            const opcion = ddlProducto.options[ddlProducto.selectedIndex];
+            const precio = parseFloat(opcion.dataset.precio) || 0;
+            const cantidad = parseInt(txtCantidad.value, 10) || 0;
+
+            txtPrecioUnitario.value = formatoMoneda(precio);
+            txtSubtotalItem.value = formatoMoneda(cantidad > 0 ? precio * cantidad : 0);
+        }
+
+        // Dibuja la tabla desde el arreglo 'carrito' y genera los inputs ocultos para MVC
+        function renderizarTabla() {
+            tbodyDetalles.innerHTML = "";
+
+            if (carrito.length === 0) {
+                const trVacio = document.createElement("tr");
+                const tdVacio = document.createElement("td");
+                tdVacio.colSpan = 5;
+                tdVacio.className = "text-center text-muted py-3";
+                tdVacio.textContent = "Aún no has agregado productos a la venta.";
+                trVacio.appendChild(tdVacio);
+                tbodyDetalles.appendChild(trVacio);
+
+                lblTotal.textContent = "$0.00";
+                lblArticulos.textContent = "0 productos";
+                return;
+            }
+
+            let total = 0;
+
+            carrito.forEach(function (item, index) {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+
+                const tr = document.createElement("tr");
+
+                // Columna Producto + inputs ocultos que recibe VentasController.Create(MVentas venta)
+                const tdProducto = document.createElement("td");
+                tdProducto.textContent = item.nombre;
+
+                const inputProductoId = document.createElement("input");
+                inputProductoId.type = "hidden";
+                inputProductoId.name = `Detalles[${index}].ProductoId`;
+                inputProductoId.value = item.productoId;
+
+                const inputCantidad = document.createElement("input");
+                inputCantidad.type = "hidden";
+                inputCantidad.name = `Detalles[${index}].Cantidad`;
+                inputCantidad.value = item.cantidad;
+
+                tdProducto.appendChild(inputProductoId);
+                tdProducto.appendChild(inputCantidad);
+
+                // Columna Precio
+                const tdPrecio = document.createElement("td");
+                tdPrecio.className = "text-end";
+                tdPrecio.textContent = formatoMoneda(item.precio);
+
+                // Columna Cantidad
+                const tdCantidad = document.createElement("td");
+                tdCantidad.className = "text-center";
+                tdCantidad.textContent = item.cantidad;
+
+                // Columna Subtotal
+                const tdSubtotal = document.createElement("td");
+                tdSubtotal.className = "text-end fw-semibold";
+                tdSubtotal.textContent = formatoMoneda(subtotal);
+
+                // Columna Acción (Quitar)
+                const tdAccion = document.createElement("td");
+                tdAccion.className = "text-center";
+                const btnQuitar = document.createElement("button");
+                btnQuitar.type = "button";
+                btnQuitar.className = "btn btn-danger btn-sm";
+                btnQuitar.textContent = "Quitar";
+                btnQuitar.addEventListener("click", function () {
+                    carrito.splice(index, 1);
+                    renderizarTabla();
+                });
+                tdAccion.appendChild(btnQuitar);
+
+                tr.appendChild(tdProducto);
+                tr.appendChild(tdPrecio);
+                tr.appendChild(tdCantidad);
+                tr.appendChild(tdSubtotal);
+                tr.appendChild(tdAccion);
+
+                tbodyDetalles.appendChild(tr);
+            });
+
+            lblTotal.textContent = formatoMoneda(total);
+            lblArticulos.textContent = carrito.length === 1 ? "1 producto" : `${carrito.length} productos`;
+        }
+
+        ddlProducto.addEventListener("change", function () {
+            mostrarError("");
+            actualizarVistaPrevia();
+        });
+
+        txtCantidad.addEventListener("input", function () {
+            mostrarError("");
+            actualizarVistaPrevia();
+        });
+
+        btnAgregar.addEventListener("click", function () {
+            const productoId = parseInt(ddlProducto.value, 10);
+            if (!productoId) {
+                mostrarError("Seleccione un producto.");
+                return;
+            }
+
+            const opcion = ddlProducto.options[ddlProducto.selectedIndex];
+            const nombre = opcion.dataset.nombre;
+            const precio = parseFloat(opcion.dataset.precio);
+            const stock = parseInt(opcion.dataset.stock, 10);
+            const cantidad = parseInt(txtCantidad.value, 10);
+
+            if (!cantidad || cantidad <= 0) {
+                mostrarError("Ingrese una cantidad válida mayor a 0.");
+                return;
+            }
+
+            // Si ya estaba agregado, suma las cantidades sin duplicar la fila
+            const existente = carrito.find(function (item) {
+                return item.productoId === productoId;
+            });
+
+            const nuevaCantidad = existente ? existente.cantidad + cantidad : cantidad;
+            if (nuevaCantidad > stock) {
+                mostrarError(`Stock insuficiente para "${nombre}". Disponible: ${stock}.`);
+                return;
+            }
+
+            if (existente) {
+                existente.cantidad = nuevaCantidad;
+            } else {
+                carrito.push({
+                    productoId: productoId,
+                    nombre: nombre,
+                    precio: precio,
+                    cantidad: cantidad
+                });
+            }
+
+            mostrarError("");
+            ddlProducto.selectedIndex = 0;
+            txtCantidad.value = 1;
+            actualizarVistaPrevia();
+            renderizarTabla();
+        });
+
+        // Evita enviar el formulario si no hay productos en la tabla
+        formVenta.addEventListener("submit", function (e) {
+            if (carrito.length === 0) {
+                e.preventDefault();
+                mostrarError("Debe agregar al menos un producto para cerrar la venta.");
+                ddlProducto.focus();
+            }
+        });
+    </script>
+}

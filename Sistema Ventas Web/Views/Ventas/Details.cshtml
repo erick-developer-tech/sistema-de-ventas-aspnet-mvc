@@ -1,0 +1,88 @@
+﻿@model Sistema_Ventas_Web.Models.MVentas
+
+@{
+    ViewBag.Title = "Detalle de Venta";
+    string claseEstado = Model.Estado == "Completada" ? "bg-success" : "bg-danger";
+}
+
+<h2 class="mb-3">Detalle de Venta #@Model.Id</h2>
+
+<!-- 1. DATOS GENERALES DE LA VENTA -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>Información de la Venta</span>
+        <span class="badge @claseEstado">@Model.Estado</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="text-muted small">@Html.DisplayNameFor(model => model.NombreEmpleado)</div>
+                <div class="fw-semibold">@Html.DisplayFor(model => model.NombreEmpleado)</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">@Html.DisplayNameFor(model => model.MetodoPago)</div>
+                <div class="fw-semibold">@Html.DisplayFor(model => model.MetodoPago)</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-muted small">@Html.DisplayNameFor(model => model.FechaHora)</div>
+                <div class="fw-semibold">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. TABLA INFORMATIVA DE PRODUCTOS VENDIDOS -->
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span>Productos Vendidos</span>
+        <span class="badge bg-secondary">@(Model.Detalles != null ? Model.Detalles.Count : 0) @(Model.Detalles != null && Model.Detalles.Count == 1 ? "producto" : "productos")</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Precio Unitario</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Detalles == null || !Model.Detalles.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                Esta venta no tiene productos registrados en el detalle.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Detalles)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(modelItem => item.NombreProducto)</td>
+                                <td class="text-end">@Html.DisplayFor(modelItem => item.PrecioVenta)</td>
+                                <td class="text-center">@Html.DisplayFor(modelItem => item.Cantidad)</td>
+                                <td class="text-end fw-semibold">@Html.DisplayFor(modelItem => item.Subtotal)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="3" class="text-end fs-5">Total:</th>
+                        <th class="text-end fs-5 text-success">@Html.DisplayFor(model => model.Total)</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-3">
+    @Html.ActionLink("Regresar", "Index", null, new { @class = "btn btn-secondary" })
+</div>

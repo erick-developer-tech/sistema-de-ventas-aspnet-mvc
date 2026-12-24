@@ -138,11 +138,13 @@
     <Compile Include="Controllers\MetodosPagoController.cs" />
     <Compile Include="Controllers\ProductosController.cs" />
     <Compile Include="Controllers\ProveedoresController.cs" />
+    <Compile Include="Controllers\VentasController.cs" />
     <Compile Include="DAL\DALCategorias.cs" />
     <Compile Include="DAL\DALEmpleados.cs" />
     <Compile Include="DAL\DALMetodosPago.cs" />
     <Compile Include="DAL\DALProductos.cs" />
     <Compile Include="DAL\DALProveedores.cs" />
+    <Compile Include="DAL\DALVentas.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -151,6 +153,7 @@
     <Compile Include="Models\MMetodosPago.cs" />
     <Compile Include="Models\MProductos.cs" />
     <Compile Include="Models\MProveedores.cs" />
+    <Compile Include="Models\MVentas.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -247,6 +250,10 @@
     <Content Include="Views\Empleados\Edit.cshtml" />
     <Content Include="Views\Empleados\Delete.cshtml" />
     <Content Include="Views\Empleados\UpdateLogin.cshtml" />
+    <Content Include="Views\Ventas\Index.cshtml" />
+    <Content Include="Views\Ventas\Details.cshtml" />
+    <Content Include="Views\Ventas\Create.cshtml" />
+    <Content Include="Views\Ventas\Delete.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
